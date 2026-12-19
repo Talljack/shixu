@@ -410,6 +410,72 @@ export function CompanionBriefing({
             ))}
           </div>
         </div>
+
+        {/* Step 4: Bridge from Drama/Book Viewer to Long-Term Chronicle Reader */}
+        {(() => {
+          const bridgeEvents = antiSpoiler
+            ? prequelEvents
+            : [...prequelEvents, ...spoilerEvents];
+          if (bridgeEvents.length === 0) return null;
+          return (
+            <div className="space-y-3 border-t border-border-warm pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-serif-cn text-base font-bold text-ink">
+                    第四步 · 从剧入史：正史 vs 演义三层深读
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    看完剧意犹未尽？顺着真实因果点进通史长卷，看正史、演义与野史的真实反差
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenGraph(activePack.graphId)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border-warm bg-paper px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-cinnabar hover:text-cinnabar"
+                >
+                  <Network className="h-3.5 w-3.5" />
+                  <span>追踪人物关系链</span>
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {bridgeEvents.slice(0, 4).map((ev) => (
+                  <button
+                    key={`bridge-${ev.id}`}
+                    type="button"
+                    onClick={() => onSelectEvent(ev)}
+                    className="group flex flex-col justify-between rounded-xl border border-border-warm bg-paper p-4 text-left transition hover:border-cinnabar"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif-cn text-sm font-bold text-ink group-hover:text-cinnabar">
+                          {ev.title}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-ink-muted">
+                          {ev.year.replace("公元 ", "")}
+                        </span>
+                      </div>
+                      <div className="space-y-1 text-[11px] leading-relaxed">
+                        <div className="line-clamp-1 text-jade">
+                          <span className="font-semibold">正史：</span>
+                          {ev.layers.official.title}
+                        </div>
+                        <div className="line-clamp-1 text-amber-seal">
+                          <span className="font-semibold">演义/影视：</span>
+                          {ev.layers.romance.title}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center gap-1 text-[11px] font-medium text-cinnabar">
+                      <span>进入因果长卷与三层对照</span>
+                      <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </section>
     </div>
   );

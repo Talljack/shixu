@@ -13,8 +13,11 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
+  GitBranch,
+  X,
 } from "lucide-react";
 import { CHARACTER_GRAPHS } from "@/data/graphs";
+import { findRelationPath, getInterestingPairs } from "@/lib/relation-path";
 import type {
   CharacterGraphData,
   GraphEdge,
@@ -119,6 +122,11 @@ export function CharacterGraph({
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupTarget, setLookupTarget] = useState("");
   const [lookupMsg, setLookupMsg] = useState<string | null>(null);
+
+  // Relation chain (A -> B shortest path) state
+  const [pathOpen, setPathOpen] = useState(false);
+  const [pathFromId, setPathFromId] = useState<string>("");
+  const [pathToId, setPathToId] = useState<string>("");
 
   // Interactive zoom, pan & node drag overrides
   const [zoom, setZoom] = useState(1);
@@ -359,6 +367,32 @@ export function CharacterGraph({
     return set;
   }, [visibleEdges, focusId]);
 
+  // Relation chain (AB path) calculation across full graph
+  const interestingPairs = useMemo(
+    () => getInterestingPairs(graph.nodes, graph.edges, 3),
+    [graph]
+  );
+
+  const relationPath = useMemo(() => {
+    if (!pathFromId || !pathToId || pathFromId === pathToId) return null;
+    return findRelationPath(graph.nodes, graph.edges, pathFromId, pathToId);
+  }, [graph, pathFromId, pathToId]);
+
+  const pathNodeIdSet = useMemo(
+    () => new Set(relationPath ? relationPath.nodeIds : []),
+    [relationPath]
+  );
+
+  const pathEdgeKeySet = useMemo(() => {
+    const set = new Set<string>();
+    if (!relationPath) return set;
+    for (const st of relationPath.steps) {
+      set.add(`${st.edge.from}->${st.edge.to}`);
+      set.add(`${st.edge.to}->${st.edge.from}`);
+    }
+    return set;
+  }, [relationPath]);
+
   const relatedEvents = activePerson.eventIds
     .map((id) => eventsById.get(id))
     .filter((e): e is HistoricalEvent => Boolean(e));
@@ -544,6 +578,22 @@ export function CharacterGraph({
               <Users className="h-3.5 w-3.5" />
               <span>本朝人物志 ({graph.nodes.length})</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPathOpen((v) => !v);
+                setSubView("graph");
+                onChangeSubView?.("graph");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                pathOpen || relationPath
+                  ? "bg-cinnabar text-paper"
+                  : "text-ink-secondary hover:text-ink"
+              }`}
+            >
+              <GitBranch className="h-3.5 w-3.5" />
+              <span>关系链</span>
+            </button>
           </div>
         </div>
 
@@ -561,6 +611,8 @@ export function CharacterGraph({
                     onSelectGraph(item.id);
                     setSelectedPersonId(null);
                     setActiveFaction("ALL");
+                    setPathFromId("");
+                    setPathToId("");
                     setZoom(1);
                     setPan({ x: 0, y: 0 });
                   }}
@@ -659,6 +711,144 @@ export function CharacterGraph({
         )}
       </header>
 
+      {/* Relation Chain (A -> B Path Finder) Bar */}
+      {subView === "graph" && pathOpen && (
+        <section className="space-y-3 rounded-2xl border border-cinnabar/35 bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-cinnabar">
+              <GitBranch className="h-3.5 w-3.5" />
+              <span>人物关系链追踪（选任意两人，秒算最短真实历史关系）</span>
+            </div>
+            {(pathFromId || pathToId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPathFromId("");
+                  setPathToId("");
+                }}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-ink-muted hover:bg-subtle hover:text-ink"
+              >
+                <X className="h-3 w-3" />
+                <span>清除路径</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="选择起点人物"
+              value={pathFromId}
+              onChange={(e) => {
+                setPathFromId(e.target.value);
+                setActiveFaction("ALL");
+              }}
+              className="rounded-lg border border-border-warm bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-cinnabar focus:outline-none"
+            >
+              <option value="">选择人物 A…</option>
+              {graph.nodes.map((n) => (
+                <option key={`from-${n.id}`} value={n.id}>
+                  {n.name}（{n.faction}）
+                </option>
+              ))}
+            </select>
+
+            <span className="text-xs font-semibold text-ink-muted">↔</span>
+
+            <select
+              aria-label="选择终点人物"
+              value={pathToId}
+              onChange={(e) => {
+                setPathToId(e.target.value);
+                setActiveFaction("ALL");
+              }}
+              className="rounded-lg border border-border-warm bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-cinnabar focus:outline-none"
+            >
+              <option value="">选择人物 B…</option>
+              {graph.nodes.map((n) => (
+                <option key={`to-${n.id}`} value={n.id}>
+                  {n.name}（{n.faction}）
+                </option>
+              ))}
+            </select>
+
+            {interestingPairs.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="text-ink-muted">试试：</span>
+                {interestingPairs.map((pair) => (
+                  <button
+                    key={`${pair.from.id}-${pair.to.id}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveFaction("ALL");
+                      setPathFromId(pair.from.id);
+                      setPathToId(pair.to.id);
+                      setSelectedPersonId(pair.from.id);
+                    }}
+                    className="rounded-full border border-border-warm bg-paper px-2.5 py-1 text-ink-secondary transition hover:border-cinnabar hover:text-cinnabar"
+                  >
+                    {pair.from.name} ↔ {pair.to.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {pathFromId && pathToId && (
+            <div className="rounded-xl border border-border-warm bg-paper/80 px-3.5 py-2.5">
+              {relationPath ? (
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-medium text-jade">
+                    已打通 {relationPath.steps.length} 步真实关系链（图谱已同步高亮，点击任意人名读列传）：
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    {relationPath.steps.map((step, i) => (
+                      <div key={`${step.from.id}-${step.to.id}`} className="inline-flex items-center gap-1.5">
+                        {i === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedPersonId(step.from.id);
+                              onSelectPerson?.(step.from.id);
+                            }}
+                            className="rounded-md bg-cinnabar px-2 py-0.5 font-semibold text-paper"
+                          >
+                            {step.from.name}
+                          </button>
+                        )}
+                        <span className="rounded-full border border-border-warm bg-card px-2 py-0.5 text-[10px] text-ink-secondary">
+                          {step.edge.label}
+                        </span>
+                        <ArrowRight className="h-3 w-3 text-ink-muted" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPersonId(step.to.id);
+                            onSelectPerson?.(step.to.id);
+                          }}
+                          className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                            i === relationPath.steps.length - 1
+                              ? "bg-cinnabar text-paper"
+                              : "border border-border-warm bg-card text-ink hover:border-cinnabar hover:text-cinnabar"
+                          }`}
+                        >
+                          {step.to.name}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : pathFromId === pathToId ? (
+                <div className="text-xs text-ink-muted">请选择两位不同的历史人物。</div>
+              ) : (
+                <div className="text-xs text-ink-muted">
+                  这两位人物在本朝图谱中暂无直接或间接连线。
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* SUBVIEW 1: Interactive Seal-Medallion Graph + Balanced Editorial Biography */}
       {subView === "graph" ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,0.95fr)]">
@@ -756,7 +946,10 @@ export function CharacterGraph({
                     const from = nodesById.get(edge.from);
                     const to = nodesById.get(edge.to);
                     if (!from || !to) return null;
-                    if (edge.from === focusId || edge.to === focusId) return null;
+                    const isHighlighted = relationPath
+                      ? pathEdgeKeySet.has(`${edge.from}->${edge.to}`)
+                      : edge.from === focusId || edge.to === focusId;
+                    if (isHighlighted) return null;
 
                     const x1 = (from.x / 100) * CANVAS_W;
                     const y1 = (from.y / 100) * CANVAS_H;
@@ -778,7 +971,7 @@ export function CharacterGraph({
                         fill="none"
                         stroke="var(--ink-muted)"
                         strokeWidth={1.2}
-                        opacity={0.32}
+                        opacity={relationPath ? 0.16 : 0.32}
                       />
                     );
                   })}
@@ -788,7 +981,10 @@ export function CharacterGraph({
                     const from = nodesById.get(edge.from);
                     const to = nodesById.get(edge.to);
                     if (!from || !to) return null;
-                    if (edge.from !== focusId && edge.to !== focusId) return null;
+                    const isHighlighted = relationPath
+                      ? pathEdgeKeySet.has(`${edge.from}->${edge.to}`)
+                      : edge.from === focusId || edge.to === focusId;
+                    if (!isHighlighted) return null;
 
                     const x1 = (from.x / 100) * CANVAS_W;
                     const y1 = (from.y / 100) * CANVAS_H;
@@ -809,8 +1005,8 @@ export function CharacterGraph({
                         key={`fg-line-${edge.from}-${edge.to}-${idx}`}
                         d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
                         fill="none"
-                        stroke={style.stroke}
-                        strokeWidth={2.5}
+                        stroke={relationPath ? "#c94a3d" : style.stroke}
+                        strokeWidth={relationPath ? 3.2 : 2.5}
                         strokeDasharray={style.dash}
                       />
                     );
@@ -821,10 +1017,19 @@ export function CharacterGraph({
                     const node = nodesById.get(rawNode.id) || rawNode;
                     const cx = (node.x / 100) * CANVAS_W;
                     const cy = (node.y / 100) * CANVAS_H;
+                    const isOnPath = pathNodeIdSet.has(node.id);
                     const isSelected = node.id === activePerson.id;
-                    const isConnected = focusConnectedIds.has(node.id);
+                    const isConnected = relationPath
+                      ? isOnPath
+                      : focusConnectedIds.has(node.id);
                     const accent = FACTION_COLOR[node.factionColor];
-                    const opacity = isConnected ? 1 : 0.78;
+                    const opacity = relationPath
+                      ? isOnPath
+                        ? 1
+                        : 0.3
+                      : isConnected
+                        ? 1
+                        : 0.78;
                     const emblem = node.name.slice(0, 1);
 
                     return (
@@ -844,14 +1049,14 @@ export function CharacterGraph({
                         className="cursor-grab active:cursor-grabbing transition-opacity duration-150"
                         opacity={opacity}
                       >
-                        {isSelected && (
+                        {(isSelected || isOnPath) && (
                           <circle
                             r={29}
                             fill="none"
-                            stroke={accent}
-                            strokeWidth={1.6}
+                            stroke={isOnPath ? "#c94a3d" : accent}
+                            strokeWidth={isOnPath ? 2 : 1.6}
                             strokeDasharray="3 3"
-                            opacity={0.75}
+                            opacity={0.85}
                           />
                         )}
                         <circle
@@ -904,7 +1109,10 @@ export function CharacterGraph({
                       const from = nodesById.get(edge.from);
                       const to = nodesById.get(edge.to);
                       if (!from || !to) return null;
-                      if (edge.from !== focusId && edge.to !== focusId) return null;
+                      const isHighlighted = relationPath
+                        ? pathEdgeKeySet.has(`${edge.from}->${edge.to}`)
+                        : edge.from === focusId || edge.to === focusId;
+                      if (!isHighlighted) return null;
 
                       const x1 = (from.x / 100) * CANVAS_W;
                       const y1 = (from.y / 100) * CANVAS_H;
