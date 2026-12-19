@@ -279,7 +279,7 @@ export const SUPPLEMENT_ENTRIES: SupplementEntry[] = [
         { name: "石勒 / 苻坚", role: "先后统一北方、推动汉化治理的少数民族霸主", faction: "北方政权" },
       ],
       prevIds: ["bawang-nandu"],
-      nextIds: ["menfa-jiangnan"],
+      nextIds: ["feishui"],
       prevReason: "西晋宗室混战十六年（八王之乱）耗尽精锐，又对内迁的匈奴、鲜卑、羯、氐、羌五族盘剥压迫，引爆全面起义。",
       nextImpact: "北方陷入百余年十六国割据；衣冠南渡带来了先进农耕技术与人口，江南地区由此开启经济腾飞。",
       plainSummary: [
@@ -688,7 +688,7 @@ export const SUPPLEMENT_ENTRIES: SupplementEntry[] = [
         { name: "左宗棠 / 张之洞", role: "建福州船政局、抬棺收复新疆、兴办汉阳铁厂", faction: "洋务/自强" },
       ],
       prevIds: ["opium-war"],
-      nextIds: ["taiping-jiawu"],
+      nextIds: ["wuxu-gengzi"],
       prevReason: "两次鸦片战争与太平天国打痛了清廷，一批务实汉臣与开明满洲亲贵意识到必须“师夷长技以制夷”。",
       nextImpact: "催生了中国第一批现代工厂、铁路、电报、新式学堂与留美幼童，但甲午惨败宣告了单纯器物改革的破产。",
       plainSummary: [
