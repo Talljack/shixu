@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, CheckCircle2, XCircle, RotateCcw, ArrowRight } from "lucide-react";
+import { X, CheckCircle2, XCircle, RotateCcw, ArrowRight, Share2, Award } from "lucide-react";
 
 interface QuizItem {
   question: string;
@@ -221,6 +221,8 @@ export function HistoryQuizModal({
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [missedItems, setMissedItems] = useState<QuizItem[]>([]);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   if (!open) return null;
 
@@ -230,11 +232,24 @@ export function HistoryQuizModal({
   const finished = step >= round.length;
   const current = round[Math.min(step, round.length - 1)];
 
+  const rankBadge =
+    score === ROUND_SIZE
+      ? { title: "太史公亲传", desc: "正史与演义泾渭分明，完全没被电视剧绕晕！" }
+      : score >= ROUND_SIZE - 1
+        ? { title: "资治通鉴段位", desc: "历史基本功很扎实，只差一步就能全盘打通。" }
+        : score >= 3
+          ? { title: "史海初窥", desc: "大脉络很清楚，但有几处被演义和野史悄悄带偏啦。" }
+          : { title: "演义重度受害者", desc: "正史和电视剧反差真的超大！顺着错题去正史长卷翻翻真相吧。" };
+
   const handlePick = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
     if (idx === current.answerIndex) {
       setScore((s) => s + 1);
+    } else {
+      setMissedItems((prev) =>
+        prev.some((m) => m.eventId === current.eventId) ? prev : [...prev, current]
+      );
     }
   };
 
@@ -248,6 +263,17 @@ export function HistoryQuizModal({
     setStep(0);
     setPicked(null);
     setScore(0);
+    setMissedItems([]);
+    setCopiedShare(false);
+  };
+
+  const handleCopyShare = async () => {
+    const text = `我在「史绪 · 中国通史伴读志」30秒正史防记混小测拿了 ${score}/${ROUND_SIZE}，获得称号【${rankBadge.title}】！你也来测测自己被演义骗了多少 👉 https://shixu-drab.vercel.app`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2200);
+    } catch {}
   };
 
   return (
@@ -282,25 +308,61 @@ export function HistoryQuizModal({
 
         <div className="p-5">
           {finished ? (
-            <div className="space-y-4 py-4 text-center">
+            <div className="space-y-4 py-2 text-center">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-cinnabar/35 bg-cinnabar-soft px-3 py-1 text-xs font-semibold text-cinnabar">
+                <Award className="h-3.5 w-3.5" />
+                <span>{rankBadge.title}</span>
+              </div>
               <div className="font-serif-cn text-3xl font-bold text-cinnabar">
                 {score} / {round.length}
               </div>
-              <p className="text-sm text-ink-secondary">
-                {score === ROUND_SIZE
-                  ? "太稳了！正史和演义完全没被绕晕。"
-                  : score >= ROUND_SIZE - 1
-                    ? "很不错，只差一点点就能把正史脉络全钉牢。"
-                    : "正史和电视剧反差真挺大吧？换一组题再刷一次！"}
-              </p>
-              <div className="flex justify-center gap-2 pt-2">
+              <p className="text-sm text-ink-secondary">{rankBadge.desc}</p>
+
+              {missedItems.length > 0 && (
+                <div className="rounded-xl border border-border-warm bg-paper p-3 text-left">
+                  <div className="mb-2 text-[11px] font-semibold text-ink-muted">
+                    本轮被演义带偏的考点（点一下直达正史三层对照）：
+                  </div>
+                  <div className="space-y-1.5">
+                    {missedItems.map((m) => (
+                      <button
+                        key={m.eventId}
+                        type="button"
+                        onClick={() => {
+                          onJumpToEventId(m.eventId);
+                          onClose();
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-border-warm bg-card px-3 py-2 text-left text-xs text-ink transition hover:border-cinnabar hover:text-cinnabar"
+                      >
+                        <span className="truncate font-medium">
+                          {m.eventLabel}
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] text-cinnabar">
+                          <span>读正史</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={handleCopyShare}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-cinnabar/40 bg-cinnabar-soft px-3.5 py-2 text-xs font-medium text-cinnabar transition hover:bg-cinnabar hover:text-paper"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>{copiedShare ? "已复制战绩！" : "复制段位战绩"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleRestart}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-cinnabar px-4 py-2 text-xs font-medium text-paper transition hover:opacity-90"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>换 {ROUND_SIZE} 题再测（题库共 {QUIZ_BANK.length} 题）</span>
+                  <span>换 {ROUND_SIZE} 题再测</span>
                 </button>
                 <button
                   type="button"
