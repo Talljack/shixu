@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-paper: #f7f4ee;
+  --bg-card: #fffdf9;
+  --bg-subtle: #efeae0;
+  --border-warm: #e4dccf;
+  --ink-primary: #1f1b18;
+  --ink-secondary: #5c544b;
+  --ink-muted: #8a8073;
+  --accent-cinnabar: #a63429;
+  --accent-cinnabar-soft: rgba(166, 52, 41, 0.09);
+  --accent-jade: #2b6a58;
+  --accent-jade-soft: rgba(43, 106, 88, 0.1);
+  --accent-amber: #a8742a;
+  --accent-amber-soft: rgba(168, 116, 42, 0.11);
+}
+
+.dark {
+  --bg-paper: #141210;
+  --bg-card: #1d1a17;
+  --bg-subtle: #26221d;
+  --border-warm: #332d26;
+  --ink-primary: #eee8dd;
+  --ink-secondary: #b5ab9e;
+  --ink-muted: #857b6e;
+  --accent-cinnabar: #db5f52;
+  --accent-cinnabar-soft: rgba(219, 95, 82, 0.15);
+  --accent-jade: #4ea88e;
+  --accent-jade-soft: rgba(78, 168, 142, 0.14);
+  --accent-amber: #d9a14e;
+  --accent-amber-soft: rgba(217, 161, 78, 0.15);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--bg-paper);
+  --color-card: var(--bg-card);
+  --color-subtle: var(--bg-subtle);
+  --color-border-warm: var(--border-warm);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-cinnabar: var(--accent-cinnabar);
+  --color-cinnabar-soft: var(--accent-cinnabar-soft);
+  --color-jade: var(--accent-jade);
+  --color-jade-soft: var(--accent-jade-soft);
+  --color-amber-seal: var(--accent-amber);
+  --color-amber-soft: var(--accent-amber-soft);
+  --font-serif-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-sans-cn: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans-cn);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-serif-cn {
+  font-family: var(--font-serif-cn);
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-warm);
+  border-radius: 9999px;
 }
