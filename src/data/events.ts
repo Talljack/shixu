@@ -6,6 +6,8 @@ import { LATE_EVENTS } from "./events-late";
 import { SUPPLEMENT_ENTRIES } from "./events-supplement";
 import { ALLUSION_ENTRIES } from "./events-allusions";
 import { ALLUSION_ENTRIES_2 } from "./events-allusions-2";
+import { MILESTONE_EVENTS_EARLY } from "./events-milestones-early";
+import { MILESTONE_EVENTS_LATE } from "./events-milestones-late";
 
 const DYNASTY_ORDER: Record<string, number> = {
   "shang-zhou": 1,
@@ -28,6 +30,8 @@ const SAME_YEAR_PRIORITY: Record<string, number> = {
   "guangwu-donghan": 2,
   "guanyu-guagu": 1,
   "jingzhou-fall": 2,
+  "caopi-jiupin": 1,
+  "qibushi-caozhi": 2,
   "hongxi-sudden": 1,
   "fifteen-days": 2,
   "qing-ruguan-sanfan": 1,
@@ -53,6 +57,8 @@ function buildSortedEvents(): HistoricalEvent[] {
     ...SUPPLEMENT_ENTRIES.map((e) => e.event),
     ...ALLUSION_ENTRIES.map((e) => e.event),
     ...ALLUSION_ENTRIES_2.map((e) => e.event),
+    ...MILESTONE_EVENTS_EARLY,
+    ...MILESTONE_EVENTS_LATE,
   ];
 
   return all.sort((a, b) => {
