@@ -63,7 +63,7 @@ export const MIDDLE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "menfa-jiangnan",
-    title: "门阀清谈、竹林七贤与江南开发",
+    title: "东晋门阀政治与江南经济开发",
     year: "公元 265—420 年",
     dynastyId: "jin-nanbei",
     eraLabel: "魏晋风度 → 东晋门阀政治",
@@ -123,7 +123,7 @@ export const MIDDLE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "feishui",
-    title: "淝水之战与北魏孝文帝改革",
+    title: "淝水之战与东晋北府兵保卫战",
     year: "公元 383—499 年",
     dynastyId: "jin-nanbei",
     eraLabel: "东晋 · 南北朝",
@@ -454,7 +454,7 @@ export const MIDDLE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "kaiyuan-prosperity",
-    title: "开元盛世与《长安的荔枝》财政隐忧",
+    title: "开元天宝盛世与帝国财政隐忧",
     year: "公元 713—755 年",
     dynastyId: "sui-tang",
     eraLabel: "唐玄宗 · 开元 → 天宝",
@@ -838,7 +838,7 @@ export const MIDDLE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "song-commerce-yuan",
-    title: "宋代商业革命、崖山海战与元朝行省制",
+    title: "宋代商业革命、交子与海上丝绸之路",
     year: "公元 1024—1368 年",
     dynastyId: "song-yuan",
     eraLabel: "两宋市民社会 → 元朝大一统",

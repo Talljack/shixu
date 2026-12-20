@@ -81,7 +81,7 @@ export default function OpenGraphImage() {
             color: "#574e45",
           }}
         >
-          <span>106 篇通史典故</span>
+          <span>117 篇通史典故</span>
           <span>·</span>
           <span>251 位人物关系图</span>
           <span>·</span>

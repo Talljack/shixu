@@ -342,7 +342,7 @@ export const LATE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "fifteen-days",
-    title: "两京十五日：运河生死竞速",
+    title: "朱瞻基北上即位（《两京十五日》原型）",
     year: "公元 1425 年 6 月",
     dynastyId: "ming",
     eraLabel: "明洪熙元年五月—六月",
@@ -393,7 +393,7 @@ export const LATE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "gaoxu-rebellion",
-    title: "宣德平定汉王之乱（真实后续）",
+    title: "宣德平定汉王朱高煦之乱",
     year: "公元 1426 年",
     dynastyId: "ming",
     eraLabel: "明宣德元年八月",
@@ -886,7 +886,7 @@ export const LATE_EVENTS: HistoricalEvent[] = [
   },
   {
     id: "taiping-jiawu",
-    title: "太平天国、洋务运动与甲午海战",
+    title: "太平天国运动与晚清权力下移",
     year: "公元 1851—1895 年",
     dynastyId: "qing",
     eraLabel: "清咸丰 → 同治 → 光绪",
