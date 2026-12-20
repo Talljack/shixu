@@ -85,7 +85,7 @@ export default function OpenGraphImage() {
           <span>·</span>
           <span>251 位人物关系图</span>
           <span>·</span>
-          <span>14 套热剧伴读包</span>
+          <span>15 套热剧伴读包</span>
           <span>·</span>
           <span>四千年年份时光机</span>
         </div>
