@@ -20,6 +20,7 @@ import {
   Share2,
   Repeat2,
   X,
+  ListTree,
 } from "lucide-react";
 import type { HistoricalEvent, LayerKey } from "@/data/types";
 import { CHARACTER_GRAPHS } from "@/data/graphs";
@@ -59,6 +60,7 @@ interface CausalReaderProps {
   onSelectEvent: (event: HistoricalEvent, pathId?: string | null) => void;
   onClearPath?: () => void;
   onBackToOverview: () => void;
+  onOpenMobileToc?: () => void;
   onOpenGraph: (graphId: string) => void;
   onExploreTopic: (topic: string) => void;
   onNavigateEntity: (target: EntityLinkTarget) => void;
@@ -109,6 +111,7 @@ export function CausalReader({
   onSelectEvent,
   onClearPath,
   onBackToOverview,
+  onOpenMobileToc,
   onOpenGraph,
   onExploreTopic,
   onNavigateEntity,
@@ -120,6 +123,23 @@ export function CausalReader({
   const [qaInput, setQaInput] = useState("");
   const [qaLoading, setQaLoading] = useState(false);
   const [qaHistory, setQaHistory] = useState<{ q: string; a: string }[]>([]);
+  const [largeText, setLargeText] = useState(false);
+
+  useEffect(() => {
+    try {
+      setLargeText(localStorage.getItem("shixu-font-size-v1") === "lg");
+    } catch {}
+  }, []);
+
+  const toggleFontSize = () => {
+    setLargeText((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("shixu-font-size-v1", next ? "lg" : "base");
+      } catch {}
+      return next;
+    });
+  };
   const [enContent, setEnContent] = useState<TranslatedEventContent | null>(
     null
   );
@@ -227,17 +247,44 @@ export function CausalReader({
   return (
     <article className="space-y-8">
       {/* Top Breadcrumb & Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-warm pb-4">
-        <button
-          type="button"
-          onClick={onBackToOverview}
-          className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition hover:text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{t.backToOverview}</span>
-        </button>
-
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-warm pb-4">
         <div className="flex items-center gap-2">
+          {onOpenMobileToc && (
+            <button
+              type="button"
+              onClick={onOpenMobileToc}
+              aria-label="打开全站八卷目录"
+              title="打开全站目录"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-warm bg-card px-2 text-xs font-medium text-ink-secondary transition hover:border-cinnabar hover:text-cinnabar lg:hidden"
+            >
+              <ListTree className="h-3.5 w-3.5" />
+              <span>目录</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBackToOverview}
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition hover:text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>{t.backToOverview}</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={toggleFontSize}
+            aria-label={largeText ? "切换标准字号" : "切换大字阅读"}
+            title={largeText ? "当前大字号（点击切标准）" : "切换大字号阅读"}
+            className={`inline-flex h-8 items-center justify-center rounded-lg border px-2 text-xs font-semibold transition ${
+              largeText
+                ? "border-cinnabar/50 bg-cinnabar-soft text-cinnabar"
+                : "border-border-warm bg-card text-ink-secondary hover:border-cinnabar hover:text-cinnabar"
+            }`}
+          >
+            {largeText ? "A-" : "A+"}
+          </button>
           {!event.isGenerated && (
             <button
               type="button"
@@ -508,7 +555,11 @@ export function CausalReader({
       <StrategyMap eventId={event.id} dynastyId={event.dynastyId} />
 
       {/* Main Book-Style Prose */}
-      <section className="space-y-4 text-[16px] leading-[1.95] text-ink/90">
+      <section
+        className={`space-y-4 text-ink/90 ${
+          largeText ? "text-[18.5px] leading-[2.05]" : "text-[16px] leading-[1.95]"
+        }`}
+      >
         {displayEvent.plainSummary.map((para, idx) => (
           <p key={idx}>
             <LinkedHistoryText

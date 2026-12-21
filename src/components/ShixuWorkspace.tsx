@@ -76,6 +76,7 @@ export function ShixuWorkspace() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingQuery, setGeneratingQuery] = useState<string>("");
   const [quizOpen, setQuizOpen] = useState(false);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -803,29 +804,7 @@ export function ShixuWorkspace() {
                         const shortYr = yrMatch
                           ? `${ev.year.includes("前") ? "前" : ""}${yrMatch[1]}`
                           : "";
-                        const handleToggleLocale = () => {
-    const next: Locale = locale === "zh" ? "en" : "zh";
-    setLocale(next);
-    try {
-      localStorage.setItem(LOCALE_STORAGE_KEY, next);
-    } catch {}
-    syncUrl({
-      tab: activeTab,
-      event: activeEventId,
-      mode: overviewMode,
-      path: activePathId,
-      graph: activeGraphId,
-      person: focusedPersonId,
-      faction: activeFaction,
-      view: graphSubView,
-      pack: activePack.id,
-      lang: next,
-    });
-  };
-
-  const t = UI_TEXT[locale];
-
-  return (
+                        return (
                           <li key={ev.id}>
                             <button
                               type="button"
@@ -941,6 +920,7 @@ export function ShixuWorkspace() {
                     syncUrl({ tab: "history", event: null, mode: overviewMode });
                     scrollToTop();
                   }}
+                  onOpenMobileToc={() => setMobileTocOpen(true)}
                   onOpenGraph={handleOpenGraph}
                   onExploreTopic={handleExploreTopic}
                   onNavigateEntity={handleNavigateEntity}
@@ -1028,6 +1008,89 @@ export function ShixuWorkspace() {
           if (ev) handleSelectEvent(ev);
         }}
       />
+
+      {/* Mobile Slide-Over TOC Drawer (< lg) */}
+      {mobileTocOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="全站通史目录"
+        >
+          <div
+            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            onClick={() => setMobileTocOpen(false)}
+          />
+          <div className="relative z-10 flex h-full w-[82vw] max-w-xs flex-col border-r border-border-warm bg-paper shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border-warm px-4 py-3">
+              <div className="flex items-center gap-2 font-serif-cn text-sm font-bold text-ink">
+                <BookOpen className="h-4 w-4 text-cinnabar" />
+                <span>八卷通史目录（{allEvents.length} 篇）</span>
+              </div>
+              <button
+                type="button"
+                aria-label="关闭目录"
+                onClick={() => setMobileTocOpen(false)}
+                className="rounded-lg p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+              {groupedByDynasty.map(({ dynasty, events }) => (
+                <div key={`mob-toc-${dynasty.id}`}>
+                  <div className="mb-1.5 flex items-baseline justify-between px-2">
+                    <span className="font-serif-cn text-xs font-bold text-ink">
+                      {dynasty.shortName}
+                    </span>
+                    <span className="text-[10px] tabular-nums text-ink-muted">
+                      {dynasty.span}
+                    </span>
+                  </div>
+                  <ul className="space-y-0.5 border-l border-border-warm/70 pl-1.5">
+                    {events.map((ev) => {
+                      const isActive = ev.id === activeEventId;
+                      const isRead = readIds.includes(ev.id);
+                      const yrMatch = ev.year.match(/(\d{1,4})/);
+                      const shortYr = yrMatch
+                        ? `${ev.year.includes("前") ? "前" : ""}${yrMatch[1]}`
+                        : "";
+                      return (
+                        <li key={`mob-ev-${ev.id}`}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleSelectEvent(ev);
+                              setMobileTocOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-1.5 rounded-lg px-2 py-2 text-left text-xs transition ${
+                              isActive
+                                ? "bg-cinnabar-soft font-semibold text-cinnabar"
+                                : "text-ink-secondary hover:bg-subtle/60 hover:text-ink"
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-baseline gap-1.5">
+                              {shortYr && (
+                                <span className="w-9 shrink-0 tabular-nums text-[10px] text-ink-muted">
+                                  {shortYr}
+                                </span>
+                              )}
+                              <span className="truncate">{ev.title}</span>
+                            </span>
+                            {isRead && (
+                              <CheckCircle2 className="h-3 w-3 shrink-0 text-jade" />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <HistoryAgentWidget
         currentContext={

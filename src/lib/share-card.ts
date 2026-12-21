@@ -1,5 +1,6 @@
 import type { HistoricalEvent } from "@/data/types";
 import { getWorldSync } from "@/data/world-sync";
+import type { RelationPathStep } from "@/lib/relation-path";
 
 function wrapText(
   ctx: CanvasRenderingContext2D,
@@ -169,6 +170,118 @@ export function exportEventShareCard(event: HistoricalEvent): void {
 
   const link = document.createElement("a");
   link.download = `史绪-${event.title.replace(/[\\/:*?"<>|]/g, "")}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+export function exportRelationChainCard(
+  graphTitle: string,
+  steps: RelationPathStep[]
+) {
+  if (steps.length === 0) return;
+  const W = 1080;
+  const H = 1440;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const fromName = steps[0].from.name;
+  const toName = steps[steps.length - 1].to.name;
+
+  // Rice-paper editorial background
+  ctx.fillStyle = "#faf6f0";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "#e3d9c8";
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 28);
+  ctx.stroke();
+
+  // Brand seal
+  ctx.fillStyle = "#c94a3d";
+  drawRoundedRect(ctx, 88, 90, 68, 68, 16);
+  ctx.fill();
+  ctx.fillStyle = "#faf6f0";
+  ctx.font = 'bold 36px "Songti SC", "Noto Serif SC", serif';
+  ctx.textAlign = "center";
+  ctx.fillText("史", 122, 136);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#1f1a17";
+  ctx.font = 'bold 30px "Songti SC", "Noto Serif SC", serif';
+  ctx.fillText("史绪 · 人物关系链", 174, 122);
+  ctx.fillStyle = "#7a7066";
+  ctx.font = '21px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText(graphTitle, 174, 152);
+
+  // Title
+  let y = 248;
+  ctx.fillStyle = "#c94a3d";
+  ctx.font = 'bold 24px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText(`真实历史最短关系链 · 仅需 ${steps.length} 步打通`, 88, y);
+  y += 66;
+
+  ctx.fillStyle = "#1f1a17";
+  ctx.font = 'bold 54px "Songti SC", "Noto Serif SC", serif';
+  ctx.fillText(`${fromName}  ↔  ${toName}`, 88, y);
+  y += 42;
+
+  ctx.strokeStyle = "#e3d9c8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(88, y);
+  ctx.lineTo(W - 88, y);
+  ctx.stroke();
+  y += 42;
+
+  // Step-by-step chain cards
+  const maxSteps = Math.min(steps.length, 4);
+  const availH = H - y - 150;
+  const cardH = Math.min(210, Math.floor((availH - (maxSteps - 1) * 24) / maxSteps));
+
+  for (let i = 0; i < maxSteps; i++) {
+    const st = steps[i];
+    ctx.fillStyle = "#f4ede2";
+    drawRoundedRect(ctx, 88, y, W - 176, cardH, 20);
+    ctx.fill();
+
+    // Left cinnabar accent bar
+    ctx.fillStyle = "#c94a3d";
+    drawRoundedRect(ctx, 88, y, 8, cardH, 4);
+    ctx.fill();
+
+    // Step header: Person A -> [Label] -> Person B
+    ctx.fillStyle = "#1f1a17";
+    ctx.font = 'bold 30px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText(`${i + 1}.  ${st.from.name}  →  ${st.to.name}`, 120, y + 52);
+
+    // Edge label badge
+    ctx.fillStyle = "#c94a3d";
+    ctx.font = 'bold 22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`关系：${st.edge.label}`, 120, y + 92);
+
+    // Detail lines
+    ctx.fillStyle = "#4d443c";
+    ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+    const detailLines = wrapText(ctx, st.edge.detail, W - 248).slice(0, 2);
+    let dy = y + 132;
+    for (const dl of detailLines) {
+      ctx.fillText(dl, 120, dy);
+      dy += 34;
+    }
+
+    y += cardH + 24;
+  }
+
+  // Footer
+  ctx.fillStyle = "#8a7f74";
+  ctx.font = '20px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText("史绪 Shixu · 251 位中国历史名人关系网 · shixu-drab.vercel.app", 88, H - 82);
+
+  const link = document.createElement("a");
+  link.download = `史绪关系链-${fromName}-${toName}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

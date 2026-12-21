@@ -15,9 +15,11 @@ import {
   RotateCcw,
   GitBranch,
   X,
+  Share2,
 } from "lucide-react";
 import { CHARACTER_GRAPHS } from "@/data/graphs";
 import { findRelationPath, getInterestingPairs } from "@/lib/relation-path";
+import { exportRelationChainCard } from "@/lib/share-card";
 import type {
   CharacterGraphData,
   GraphEdge,
@@ -797,8 +799,22 @@ export function CharacterGraph({
             <div className="rounded-xl border border-border-warm bg-paper/80 px-3.5 py-2.5">
               {relationPath ? (
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium text-jade">
-                    已打通 {relationPath.steps.length} 步真实关系链（图谱已同步高亮，点击任意人名读列传）：
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-medium text-jade">
+                      已打通 {relationPath.steps.length} 步真实关系链（图谱已同步高亮，点击任意人名读列传）：
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        exportRelationChainCard(graph.title, relationPath.steps)
+                      }
+                      aria-label="导出关系链海报 PNG"
+                      title="导出 1080×1440 宣纸关系链海报"
+                      className="inline-flex items-center gap-1 rounded-md border border-cinnabar/40 bg-cinnabar-soft px-2 py-0.5 text-[11px] font-medium text-cinnabar transition hover:bg-cinnabar hover:text-paper"
+                    >
+                      <Share2 className="h-3 w-3" />
+                      <span>导出海报</span>
+                    </button>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {relationPath.steps.map((step, i) => (

@@ -26,6 +26,7 @@ export const HISTORY_ECHO_CLUSTERS: HistoryEchoCluster[] = [
     eventIds: [
       "shangyang-reform",
       "wangmang-xin",
+      "qingli-xinzheng",
       "wanganshi-reform",
       "wanli-15",
       "wuxu-gengzi",
@@ -99,6 +100,34 @@ export const HISTORY_ECHO_CLUSTERS: HistoryEchoCluster[] = [
       "wanli-three-wars",
       "jiashen-1644",
       "opium-war",
+      "second-opium-yuanmingyuan",
+      "jiawu-maguan",
+    ],
+  },
+  {
+    id: "echo-tax-selection",
+    theme: "税制与选官：两千年帝国的底层算法",
+    insight:
+      "中国古代制度史的两条暗线：财政从“按人头算税”进化到“按田产白银算税”（两税法→一条鞭法→摊丁入亩）；选官从“门阀推荐”（九品中正）进化到“科举考试”。",
+    eventIds: [
+      "caopi-jiupin",
+      "sui-canal-keju",
+      "yangyan-liangshui",
+      "wanli-15",
+      "kangqian-shengshi",
+    ],
+  },
+  {
+    id: "echo-ethnic-fusion",
+    theme: "草原与农耕：碰撞后的大融合",
+    insight:
+      "从胡服骑射、漠北之战、孝文帝汉化，到襄阳崖山与明清易代，长城南北两千年的拉锯最终把中华版图与民族格局越融越大。",
+    eventIds: [
+      "sanjia-fenjin",
+      "mobei-fenglangjuxu",
+      "xiaowendi-reform",
+      "xiangyang-yashan",
+      "qing-ruguan-sanfan",
     ],
   },
 ];
