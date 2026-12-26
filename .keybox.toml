@@ -1,0 +1,9 @@
+# KeyBox zero-plaintext project config for shixu
+# Safe to commit to Git — contains only KeyBox vault references, never raw secrets.
+# First time on this machine: run `kb trust` once, then `kb run [--env prod] -- <your command>`.
+
+[env]
+DEEPSEEK_API_KEY = "shixu/default.deepseek_api_key"
+DEEPSEEK_BASE_URL = "shixu/default.deepseek_base_url"
+DEEPSEEK_MODEL = "shixu/default.deepseek_model"
+VERCEL_OIDC_TOKEN = "shixu/default.vercel_oidc_token"
